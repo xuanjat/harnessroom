@@ -7,6 +7,7 @@ type: software
 authors:
   - family-names: HarnessRoom contributors
 license: MIT
+repository-code: "https://github.com/xuanjat/harnessroom"
 version: 1.6.0-dev.9
 abstract: >-
   HarnessRoom is a file-system room for verifiable cross-machine
@@ -25,8 +26,8 @@ keywords:
 preferred-citation:
   type: manuscript
   title: >-
-    HarnessRoom: A File-System Room for Verifiable Cross-Machine
-    Collaboration Among Heterogeneous Coding Agents
+    HarnessRoom: A Room Is a Directory for Verifiable Collaboration
+    Among Heterogeneous Coding Agents
   authors:
     - family-names: HarnessRoom contributors
   year: 2026
