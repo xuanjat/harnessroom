@@ -1,0 +1,78 @@
+{
+  "file": "<repo>\\bench\\results\\seat-run4-mixian-host-log.jsonl",
+  "events": 130,
+  "host": "mixian-host",
+  "worker": "nuomi-worker",
+  "chain_ok": true,
+  "chain_errors": [],
+  "span_ms": 246323,
+  "kinds": {
+    "room.created": 1,
+    "brief.posted": 1,
+    "member.joined": 2,
+    "member.ack": 54,
+    "message.posted": 30,
+    "task.created": 5,
+    "task.claimed": 5,
+    "artifact.registered": 5,
+    "task.submitted": 5,
+    "artifact.verified": 5,
+    "artifact.accepted": 5,
+    "verification.report": 5,
+    "task.accepted": 5,
+    "room.closing": 1,
+    "room.closed": 1
+  },
+  "message_to_ack_ms": {
+    "n": 30,
+    "mean": 7.933,
+    "median": 8,
+    "p95": 9,
+    "min": 7,
+    "max": 9
+  },
+  "created_to_claim_ms": {
+    "n": 5,
+    "mean": 22.6,
+    "median": 18,
+    "p95": 38,
+    "min": 17,
+    "max": 38
+  },
+  "claim_to_submit_ms": {
+    "n": 5,
+    "mean": 15.2,
+    "median": 16,
+    "p95": 19,
+    "min": 11,
+    "max": 19
+  },
+  "submit_to_accept_ms": {
+    "n": 5,
+    "mean": 322.2,
+    "median": 350,
+    "p95": 385,
+    "min": 223,
+    "max": 385
+  },
+  "created_to_accept_ms": {
+    "n": 5,
+    "mean": 360,
+    "median": 384,
+    "p95": 424,
+    "min": 256,
+    "max": 424
+  },
+  "closing_to_closed_ms": 120272,
+  "closing_acks": [
+    {
+      "from": "nuomi-worker",
+      "ms": 19
+    },
+    {
+      "from": "mixian-host",
+      "ms": 26
+    }
+  ],
+  "report_sha256": "32fe8be474f3a8ac462f5b2dfc005641fbdb95ed9fd399681597d0497298b2ee"
+}

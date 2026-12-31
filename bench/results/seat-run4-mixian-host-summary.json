@@ -1,0 +1,42 @@
+{
+  "room": "20261230-202442-seat-run4",
+  "member": "mixian-host",
+  "hub": "<user>@<hub>",
+  "host_result": "<repo>\\bench\\results\\seat-run4-mixian-host.json",
+  "files": {
+    "responder": "<repo>\\bench\\results\\seat-run4-mixian-host-responder.json",
+    "log": "<repo>\\bench\\results\\seat-run4-mixian-host-log.jsonl",
+    "report": "<repo>\\bench\\results\\seat-run4-mixian-host-REPORT.md",
+    "analysis": "<repo>\\bench\\results\\seat-run4-mixian-host-analysis.json"
+  },
+  "hub_clock": {
+    "chain_ok": true,
+    "events": 130,
+    "message_to_ack_ms": {
+      "n": 30,
+      "mean": 7.933,
+      "median": 8,
+      "p95": 9,
+      "min": 7,
+      "max": 9
+    },
+    "created_to_accept_ms": {
+      "n": 5,
+      "mean": 360,
+      "median": 384,
+      "p95": 424,
+      "min": 256,
+      "max": 424
+    },
+    "submit_to_accept_ms": {
+      "n": 5,
+      "mean": 322.2,
+      "median": 350,
+      "p95": 385,
+      "min": 223,
+      "max": 385
+    },
+    "closing_to_closed_ms": 120272,
+    "report_sha256": "32fe8be474f3a8ac462f5b2dfc005641fbdb95ed9fd399681597d0497298b2ee"
+  }
+}

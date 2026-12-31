@@ -1,0 +1,42 @@
+{
+  "room": "20261230-202210-seat-run3",
+  "member": "legion-feng",
+  "hub": "<user>@<hub>",
+  "host_result": "<repo>\\bench\\results\\seat-run3-mixian-host.json",
+  "files": {
+    "responder": "<repo>\\bench\\results\\seat-run3-mixian-host-responder.json",
+    "log": "<repo>\\bench\\results\\seat-run3-mixian-host-log.jsonl",
+    "report": "<repo>\\bench\\results\\seat-run3-mixian-host-REPORT.md",
+    "analysis": "<repo>\\bench\\results\\seat-run3-mixian-host-analysis.json"
+  },
+  "hub_clock": {
+    "chain_ok": true,
+    "events": 125,
+    "message_to_ack_ms": {
+      "n": 30,
+      "mean": 8,
+      "median": 8,
+      "p95": 9,
+      "min": 5,
+      "max": 9
+    },
+    "created_to_accept_ms": {
+      "n": 5,
+      "mean": 269.4,
+      "median": 278,
+      "p95": 283,
+      "min": 239,
+      "max": 283
+    },
+    "submit_to_accept_ms": {
+      "n": 5,
+      "mean": 171.2,
+      "median": 176,
+      "p95": 185,
+      "min": 145,
+      "max": 185
+    },
+    "closing_to_closed_ms": 128,
+    "report_sha256": "d59e1d9b27aee19cf3f577328866d8953ddef7974e1035cca38c1b0b7e2355fd"
+  }
+}

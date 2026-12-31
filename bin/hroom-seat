@@ -1,0 +1,8 @@
+#!/bin/sh
+# POSIX 入口（npm link / 全局安装后 npm 建符号链接）：解析真实路径后经 node 运行，不依赖可执行位与 shebang。
+self="$0"
+while [ -L "$self" ]; do
+  target="$(readlink "$self")"
+  case "$target" in /*) self="$target" ;; *) self="$(dirname "$self")/$target" ;; esac
+done
+exec node "$(dirname "$self")/hroom-seat.mjs" "$@"

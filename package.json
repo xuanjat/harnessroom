@@ -1,0 +1,20 @@
+{
+  "name": "harness-room",
+  "version": "1.6.0-dev.9",
+  "private": true,
+  "type": "module",
+  "description": "HarnessRoom staging prototype: filesystem event log, CLI, stdio MCP server, and harness invite kits for DSH and Gemini Antigravity collaboration, with a generic port for future harnesses.",
+  "bin": {
+    "hroom": "bin/hroom.mjs",
+    "hroom-mcp": "bin/hroom-mcp.mjs",
+    "hroom-seat": "bin/hroom-seat.mjs"
+  },
+  "scripts": {
+    "selftest": "node tests/selftest.mjs",
+    "mcp": "node bin/hroom-mcp.mjs",
+    "doctor": "node bin/hroom.mjs doctor"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

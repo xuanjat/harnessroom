@@ -1,0 +1,215 @@
+% HarnessRoom related work -- 24 verified references (lit-scout, 2026-12-30).
+% Verification: arXiv abs pages, Crossref API, RFC Editor txt headers, GitHub official READMEs + api.github.com creation time.
+% Corrections applied: Haber&Stornetta 1991 DOI 10.1007/BF00196791 (NOT 10.1007/BF00196774); RFC 6962 = Laurie, Langley, Kasper, June 2013;
+% RFC 8785 = Rundgren, Jordan, Erdtman; Guo et al. survey = IJCAI 2024 version (10.24963/ijcai.2024/890); AgentDojo cited as arXiv; SSH = RFC 4252.
+
+@misc{anthropic2024mcp,
+  author       = {{Anthropic}},
+  title        = {Model Context Protocol},
+  year         = {2024},
+  howpublished = {\url{https://modelcontextprotocol.io}},
+  note         = {Open specification and schema; official repository \url{https://github.com/modelcontextprotocol/modelcontextprotocol}}
+}
+
+@misc{google2025a2a,
+  author       = {{Google}},
+  title        = {Agent2Agent ({A2A}) Protocol: An Open Standard for {AI} Agent Interoperability},
+  year         = {2025},
+  howpublished = {\url{https://a2a-protocol.org}},
+  note         = {Official repository \url{https://github.com/a2aproject/A2A}}
+}
+
+@misc{ibm2025acp,
+  author       = {{IBM Research (BeeAI)}},
+  title        = {Agent Communication Protocol ({ACP})},
+  year         = {2025},
+  howpublished = {\url{https://github.com/i-am-bee/acp}},
+  note         = {Open protocol for communication between AI agents, applications, and humans}
+}
+
+@misc{chang2025anp,
+  author       = {Chang, Gaowei and Lin, Eidan and Yuan, Chengxuan and Cai, Rizhao and Chen, Binbin and Xie, Xuan and Zhang, Yin},
+  title        = {Agent Network Protocol Technical White Paper},
+  year         = {2025},
+  eprint       = {2508.00007},
+  archivePrefix = {arXiv},
+  note         = {ANP Open Source Technology Community; \url{https://arxiv.org/abs/2508.00007}}
+}
+
+@misc{agentsmd2025,
+  author       = {{AGENTS.md contributors}},
+  title        = {{AGENTS.md}: A Simple, Open Format for Guiding Coding Agents},
+  year         = {2025},
+  howpublished = {\url{https://agents.md}},
+  note         = {Repository \url{https://github.com/openai/agents.md}}
+}
+
+@misc{wu2023autogen,
+  author       = {Wu, Qingyun and Bansal, Gagan and Zhang, Jieyu and Wu, Yiran and Li, Beibin and Zhu, Erkang and Jiang, Li and Zhang, Xiaoyun and Zhang, Shaokun and Liu, Jiale and others},
+  title        = {{AutoGen}: Enabling Next-Gen {LLM} Applications via Multi-Agent Conversation},
+  year         = {2023},
+  eprint       = {2308.08155},
+  archivePrefix = {arXiv},
+  note         = {\url{https://arxiv.org/abs/2308.08155}}
+}
+
+@inproceedings{hong2024metagpt,
+  author    = {Hong, Sirui and Zhuge, Mingchen and Chen, Jiaqi and Zheng, Xiawu and Cheng, Yuheng and Zhang, Ceyao and Wang, Jinlin and Wang, Zili and Yau, Steven Ka Shing and Lin, Zijuan and others},
+  title     = {{MetaGPT}: Meta Programming for A Multi-Agent Collaborative Framework},
+  booktitle = {Proceedings of the 12th International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  note      = {Oral presentation; \url{https://openreview.net/forum?id=VtmBAGCN7o}; arXiv:2308.00352}
+}
+
+@inproceedings{qian2024chatdev,
+  author    = {Qian, Chen and Liu, Wei and Liu, Hongzhang and Chen, Nuo and Dang, Yufan and Li, Jiahao and Yang, Cheng and Chen, Weize and Su, Yusheng and Cong, Xin and others},
+  title     = {{ChatDev}: Communicative Agents for Software Development},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2024},
+  note      = {arXiv:2307.07924}
+}
+
+@inproceedings{li2023camel,
+  author    = {Li, Guohao and Hammoud, Hasan Abed Al Kader and Itani, Hani and Khizbullin, Dmitrii and Ghanem, Bernard},
+  title     = {{CAMEL}: Communicative Agents for ``Mind'' Exploration of Large Language Model Society},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023)},
+  year      = {2023},
+  note      = {arXiv:2303.17760}
+}
+
+@misc{langchain2024langgraph,
+  author       = {{LangChain, Inc.}},
+  title        = {{LangGraph}: Build Resilient Language Agents as Graphs},
+  year         = {2024},
+  howpublished = {\url{https://github.com/langchain-ai/langgraph}},
+  note         = {Documentation at \url{https://langchain-ai.github.io/langgraph/}}
+}
+
+@misc{openai2025agentssdk,
+  author       = {{OpenAI}},
+  title        = {OpenAI Agents {SDK}},
+  year         = {2025},
+  howpublished = {\url{https://github.com/openai/openai-agents-python}},
+  note         = {Lightweight framework for multi-agent workflows; documentation at \url{https://openai.github.io/openai-agents-python/}}
+}
+
+@inproceedings{guo2024llmmultiagents,
+  author    = {Guo, Taicheng and Chen, Xiuying and Wang, Yaqi and Chang, Ruidi and Pei, Shichao and Chawla, Nitesh V. and Wiest, Olaf and Zhang, Xiangliang},
+  title     = {Large Language Model Based Multi-agents: A Survey of Progress and Challenges},
+  booktitle = {Proceedings of the 33rd International Joint Conference on Artificial Intelligence (IJCAI)},
+  year      = {2024},
+  pages     = {8048--8057},
+  doi       = {10.24963/ijcai.2024/890}
+}
+
+@misc{tran2025multiagent,
+  author       = {Tran, Khanh-Tung and Dao, Dung and Nguyen, Minh-Duong and Pham, Quoc-Viet and O'Sullivan, Barry and Nguyen, Hoang D.},
+  title        = {Multi-Agent Collaboration Mechanisms: A Survey of {LLMs}},
+  year         = {2025},
+  eprint       = {2501.06322},
+  archivePrefix = {arXiv},
+  note         = {\url{https://arxiv.org/abs/2501.06322}}
+}
+
+@inproceedings{yang2024sweagent,
+  author    = {Yang, John and Jimenez, Carlos E. and Wettig, Alexander and Lieret, Kilian and Yao, Shunyu and Narasimhan, Karthik and Press, Ofir},
+  title     = {{SWE-agent}: Agent-Computer Interfaces Enable Automated Software Engineering},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024)},
+  year      = {2024},
+  note      = {\url{https://proceedings.neurips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html}; arXiv:2405.15793}
+}
+
+@inproceedings{wang2025openhands,
+  author    = {Wang, Xingyao and Li, Boxuan and Song, Yufan and Xu, Frank F. and Tang, Xiangru and Zhuge, Mingchen and Pan, Jiayi and Song, Yueqi and Li, Bowen and Singh, Jaskirat and others},
+  title     = {{OpenHands}: An Open Platform for {AI} Software Developers as Generalist Agents},
+  booktitle = {Proceedings of the 13th International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  note      = {arXiv:2407.16741}
+}
+
+@misc{hou2025mcp,
+  author       = {Hou, Xinyi and Zhao, Yanjie and Wang, Shenao and Wang, Haoyu},
+  title        = {Model Context Protocol ({MCP}): Landscape, Security Threats, and Future Research Directions},
+  year         = {2025},
+  eprint       = {2503.23278},
+  archivePrefix = {arXiv},
+  note         = {\url{https://arxiv.org/abs/2503.23278}}
+}
+
+@inproceedings{greshake2023not,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  year      = {2023},
+  pages     = {79--90},
+  doi       = {10.1145/3605764.3623985}
+}
+
+@misc{debenedetti2024agentdojo,
+  author       = {Debenedetti, Edoardo and Zhang, Jie and Balunovi{\'c}, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram{\`e}r, Florian},
+  title        = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
+  year         = {2024},
+  eprint       = {2406.13352},
+  archivePrefix = {arXiv},
+  note         = {\url{https://arxiv.org/abs/2406.13352}}
+}
+
+@article{haber1991timestamp,
+  author  = {Haber, Stuart and Stornetta, W. Scott},
+  title   = {How to Time-Stamp a Digital Document},
+  journal = {Journal of Cryptology},
+  volume  = {3},
+  number  = {2},
+  pages   = {99--111},
+  year    = {1991},
+  doi     = {10.1007/BF00196791}
+}
+
+@misc{laurie2013ct,
+  author       = {Laurie, Ben and Langley, Adam and Kasper, Emilia},
+  title        = {Certificate Transparency},
+  howpublished = {RFC Editor, RFC 6962},
+  year         = {2013},
+  doi          = {10.17487/RFC6962},
+  note         = {\url{https://www.rfc-editor.org/rfc/rfc6962}}
+}
+
+@misc{rfc8785jcs,
+  author       = {Rundgren, Anders and Jordan, Bret and Erdtman, Samuel},
+  title        = {JSON Canonicalization Scheme ({JCS})},
+  howpublished = {RFC Editor, RFC 8785},
+  year         = {2020},
+  doi          = {10.17487/RFC8785},
+  note         = {\url{https://www.rfc-editor.org/rfc/rfc8785}}
+}
+
+@misc{ylonen2006sshauth,
+  author       = {Ylonen, Tatu and Lonvick, Chris},
+  title        = {The Secure Shell ({SSH}) Authentication Protocol},
+  howpublished = {RFC Editor, RFC 4252},
+  year         = {2006},
+  doi          = {10.17487/RFC4252},
+  note         = {\url{https://www.rfc-editor.org/rfc/rfc4252}}
+}
+
+@misc{jsonrpc2010,
+  author       = {{JSON-RPC Working Group}},
+  title        = {{JSON-RPC} 2.0 Specification},
+  year         = {2010},
+  howpublished = {\url{https://www.jsonrpc.org/specification}},
+  note         = {Origin date 2010-03-26 (based on the 2009-05-24 version); updated 2013-01-04}
+}
+
+@inproceedings{hewitt1973actor,
+  author    = {Hewitt, Carl and Bishop, Peter Boehler and Steiger, Richard},
+  title     = {A Universal Modular {ACTOR} Formalism for Artificial Intelligence},
+  booktitle = {Proceedings of the Third International Joint Conference on Artificial Intelligence (IJCAI-73)},
+  editor    = {Nilsson, Nils J.},
+  pages     = {235--244},
+  year      = {1973},
+  publisher = {International Joint Conferences on Artificial Intelligence}
+}
+
+% Verified alternates (not counted in the 24): Gelernter 1985 Linda (Crossref 10.1145/2363.2433, TOPLAS 7(1):80-112);
+% Agha 1986 Actors (10.7551/mitpress/1086.001.0001); CrewAI (repo created 2023-10-27); Magentic-One (arXiv 2411.04468, Fourney et al.);
+% Agent Skills spec (agentskills/agentskills, repo created 2025-12-16); RFC 4253. Discarded: arXiv 2510.13467 (NetMCP, not a protocol survey).

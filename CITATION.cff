@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: >-
+  If you use HarnessRoom in your work, please cite it using the
+  metadata from this file.
+title: HarnessRoom
+type: software
+authors:
+  - family-names: HarnessRoom contributors
+license: MIT
+version: 1.6.0-dev.9
+abstract: >-
+  HarnessRoom is a file-system room for verifiable cross-machine
+  collaboration among heterogeneous coding agents: a room is a directory
+  whose append-only hash-chained log is the single source of truth, every
+  harness talks to it through the same 23 stdio MCP tools, and cross-machine
+  membership rides on existing ssh trust (seats). Pure Node.js, zero npm
+  dependencies.
+keywords:
+  - multi-agent systems
+  - coding agents
+  - Model Context Protocol
+  - append-only log
+  - hash chain
+  - provenance
+preferred-citation:
+  type: manuscript
+  title: >-
+    HarnessRoom: A File-System Room for Verifiable Cross-Machine
+    Collaboration Among Heterogeneous Coding Agents
+  authors:
+    - family-names: HarnessRoom contributors
+  year: 2026
+  notes: manuscript

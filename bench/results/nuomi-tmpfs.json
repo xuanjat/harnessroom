@@ -1,0 +1,443 @@
+{
+  "meta": {
+    "label": "nuomi",
+    "hostname": "nuomi",
+    "platform": "linux",
+    "os_release": "7.0.0-44-generic",
+    "arch": "x64",
+    "node": "v24.24.0",
+    "hroom_version": "1.6.0-dev.9",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+    "logical_cores": 12,
+    "memory_gb": 22.751,
+    "tmp_fs": "tmpfs",
+    "data_root": "/tmp/hroom-bench-Af5HR0",
+    "started_at": "2026-12-30T12:04:35.702Z",
+    "quick": false,
+    "finished_at": "2026-12-30T12:04:40.374Z"
+  },
+  "chain": [
+    {
+      "events": 2031,
+      "log_bytes": 843780,
+      "bytes_per_event": 415.451,
+      "append_single_ms": {
+        "n": 30,
+        "mean": 1.477,
+        "median": 1.425,
+        "p95": 1.959,
+        "min": 1.197,
+        "max": 1.975,
+        "stddev": 0.217
+      },
+      "append_batch200_ms": {
+        "n": 5,
+        "mean": 3.377,
+        "median": 3.311,
+        "p95": 4.438,
+        "min": 2.665,
+        "max": 4.438,
+        "stddev": 0.638
+      },
+      "verify_chain_ms": {
+        "n": 5,
+        "mean": 10.507,
+        "median": 10.196,
+        "p95": 11.817,
+        "min": 9.928,
+        "max": 11.817,
+        "stddev": 0.673
+      },
+      "reduce_ms": {
+        "n": 5,
+        "mean": 0.087,
+        "median": 0.086,
+        "p95": 0.101,
+        "min": 0.079,
+        "max": 0.101,
+        "stddev": 0.008
+      }
+    },
+    {
+      "events": 3031,
+      "log_bytes": 1264228,
+      "bytes_per_event": 417.099,
+      "append_single_ms": {
+        "n": 30,
+        "mean": 2.35,
+        "median": 2.182,
+        "p95": 2.916,
+        "min": 2.115,
+        "max": 2.926,
+        "stddev": 0.294
+      },
+      "append_batch200_ms": {
+        "n": 5,
+        "mean": 4.403,
+        "median": 4.355,
+        "p95": 5.332,
+        "min": 3.458,
+        "max": 5.332,
+        "stddev": 0.611
+      },
+      "verify_chain_ms": {
+        "n": 5,
+        "mean": 15.529,
+        "median": 15.693,
+        "p95": 17.62,
+        "min": 13.063,
+        "max": 17.62,
+        "stddev": 1.53
+      },
+      "reduce_ms": {
+        "n": 5,
+        "mean": 0.502,
+        "median": 0.13,
+        "p95": 1.866,
+        "min": 0.122,
+        "max": 1.866,
+        "stddev": 0.684
+      }
+    },
+    {
+      "events": 6031,
+      "log_bytes": 2525578,
+      "bytes_per_event": 418.766,
+      "append_single_ms": {
+        "n": 30,
+        "mean": 5.741,
+        "median": 5.519,
+        "p95": 6.631,
+        "min": 5.32,
+        "max": 8.257,
+        "stddev": 0.591
+      },
+      "append_batch200_ms": {
+        "n": 5,
+        "mean": 8.479,
+        "median": 8.153,
+        "p95": 10.224,
+        "min": 6.919,
+        "max": 10.224,
+        "stddev": 1.45
+      },
+      "verify_chain_ms": {
+        "n": 5,
+        "mean": 30.65,
+        "median": 28.07,
+        "p95": 39.713,
+        "min": 25.971,
+        "max": 39.713,
+        "stddev": 4.977
+      },
+      "reduce_ms": {
+        "n": 5,
+        "mean": 0.31,
+        "median": 0.261,
+        "p95": 0.501,
+        "min": 0.241,
+        "max": 0.501,
+        "stddev": 0.097
+      }
+    },
+    {
+      "events": 11031,
+      "log_bytes": 4640925,
+      "bytes_per_event": 420.717,
+      "append_single_ms": {
+        "n": 30,
+        "mean": 11.436,
+        "median": 11.13,
+        "p95": 13.367,
+        "min": 10.925,
+        "max": 13.418,
+        "stddev": 0.717
+      },
+      "append_batch200_ms": {
+        "n": 5,
+        "mean": 14.253,
+        "median": 14.034,
+        "p95": 16.227,
+        "min": 12.855,
+        "max": 16.227,
+        "stddev": 1.1
+      },
+      "verify_chain_ms": {
+        "n": 5,
+        "mean": 50.242,
+        "median": 49.629,
+        "p95": 52.156,
+        "min": 49.098,
+        "max": 52.156,
+        "stddev": 1.148
+      },
+      "reduce_ms": {
+        "n": 5,
+        "mean": 0.542,
+        "median": 0.542,
+        "p95": 0.567,
+        "min": 0.518,
+        "max": 0.567,
+        "stddev": 0.016
+      }
+    }
+  ],
+  "messaging": {
+    "inproc_two_member": {
+      "rounds": 60,
+      "send_ms": {
+        "n": 60,
+        "mean": 1.609,
+        "median": 1.618,
+        "p95": 2.153,
+        "min": 0.616,
+        "max": 2.174,
+        "stddev": 0.339
+      },
+      "delivery_ms": {
+        "n": 60,
+        "mean": 1.276,
+        "median": 1.291,
+        "p95": 1.792,
+        "min": 0.432,
+        "max": 2.009,
+        "stddev": 0.321
+      },
+      "send_to_delivery_ms": {
+        "n": 60,
+        "mean": 2.885,
+        "median": 2.95,
+        "p95": 3.946,
+        "min": 1.047,
+        "max": 4.162,
+        "stddev": 0.654
+      }
+    }
+  },
+  "task_pipeline": {
+    "rounds": 10,
+    "add_ms": {
+      "n": 10,
+      "mean": 0.444,
+      "median": 0.304,
+      "p95": 1.753,
+      "min": 0.227,
+      "max": 1.753,
+      "stddev": 0.44
+    },
+    "claim_ms": {
+      "n": 10,
+      "mean": 0.391,
+      "median": 0.286,
+      "p95": 1.423,
+      "min": 0.196,
+      "max": 1.423,
+      "stddev": 0.348
+    },
+    "put_1k_ms": {
+      "n": 10,
+      "mean": 0.501,
+      "median": 0.357,
+      "p95": 1.9,
+      "min": 0.287,
+      "max": 1.9,
+      "stddev": 0.468
+    },
+    "put_100k_ms": {
+      "n": 10,
+      "mean": 0.487,
+      "median": 0.462,
+      "p95": 0.932,
+      "min": 0.38,
+      "max": 0.932,
+      "stddev": 0.153
+    },
+    "submit_ms": {
+      "n": 10,
+      "mean": 0.32,
+      "median": 0.286,
+      "p95": 0.647,
+      "min": 0.23,
+      "max": 0.647,
+      "stddev": 0.122
+    },
+    "accept_ms": {
+      "n": 10,
+      "mean": 0.777,
+      "median": 0.685,
+      "p95": 1.719,
+      "min": 0.621,
+      "max": 1.719,
+      "stddev": 0.317
+    },
+    "total_ms": {
+      "n": 10,
+      "mean": 2.929,
+      "median": 2.491,
+      "p95": 8.403,
+      "min": 1.953,
+      "max": 8.403,
+      "stddev": 1.84
+    }
+  },
+  "transport": {
+    "inprocess_status_ms": {
+      "n": 100,
+      "mean": 0.021,
+      "median": 0.018,
+      "p95": 0.029,
+      "min": 0.018,
+      "max": 0.155,
+      "stddev": 0.014
+    },
+    "node_startup_ms": {
+      "n": 5,
+      "mean": 18.526,
+      "median": 17.935,
+      "p95": 22.211,
+      "min": 16.23,
+      "max": 22.211,
+      "stddev": 1.995
+    },
+    "cli_status_ms": {
+      "n": 10,
+      "mean": 44.787,
+      "median": 44.752,
+      "p95": 47.144,
+      "min": 43.127,
+      "max": 47.144,
+      "stddev": 1.331
+    },
+    "mcp": {
+      "startup_ms": 26.148,
+      "tool_count": 23,
+      "tool_names": [
+        "up",
+        "join",
+        "status",
+        "board",
+        "send",
+        "wait",
+        "ack",
+        "task_add",
+        "task_claim",
+        "task_get",
+        "task_submit",
+        "task_accept",
+        "task_reject",
+        "put",
+        "get",
+        "report",
+        "leave",
+        "close",
+        "spawn",
+        "doctor",
+        "monitor",
+        "workflow_next",
+        "handoff"
+      ],
+      "status_ms": {
+        "n": 30,
+        "mean": 0.162,
+        "median": 0.084,
+        "p95": 0.63,
+        "min": 0.065,
+        "max": 1.13,
+        "stddev": 0.209
+      },
+      "send_ms": {
+        "n": 10,
+        "mean": 0.491,
+        "median": 0.363,
+        "p95": 1.656,
+        "min": 0.324,
+        "max": 1.656,
+        "stddev": 0.389
+      }
+    },
+    "mcp_task_pipeline": {
+      "rounds": 5,
+      "add_ms": {
+        "n": 5,
+        "mean": 0.56,
+        "median": 0.467,
+        "p95": 0.916,
+        "min": 0.399,
+        "max": 0.916,
+        "stddev": 0.189
+      },
+      "claim_ms": {
+        "n": 5,
+        "mean": 0.638,
+        "median": 0.562,
+        "p95": 0.945,
+        "min": 0.529,
+        "max": 0.945,
+        "stddev": 0.156
+      },
+      "put_1k_ms": {
+        "n": 5,
+        "mean": 0.733,
+        "median": 0.664,
+        "p95": 1.032,
+        "min": 0.608,
+        "max": 1.032,
+        "stddev": 0.157
+      },
+      "submit_ms": {
+        "n": 5,
+        "mean": 0.547,
+        "median": 0.508,
+        "p95": 0.64,
+        "min": 0.487,
+        "max": 0.64,
+        "stddev": 0.064
+      },
+      "accept_ms": {
+        "n": 5,
+        "mean": 0.902,
+        "median": 0.803,
+        "p95": 1.318,
+        "min": 0.785,
+        "max": 1.318,
+        "stddev": 0.208
+      },
+      "total_ms": {
+        "n": 5,
+        "mean": 3.416,
+        "median": 3.072,
+        "p95": 4.906,
+        "min": 2.981,
+        "max": 4.906,
+        "stddev": 0.746
+      }
+    }
+  },
+  "concurrent": {
+    "writers": 4,
+    "sends_per_writer": 50,
+    "events_expected": 207,
+    "events_observed": 207,
+    "chain_ok": true,
+    "wall_ms": 158.417,
+    "throughput_events_per_s": 1262.487,
+    "per_send_ms": {
+      "n": 200,
+      "mean": 2.288,
+      "median": 0.555,
+      "p95": 3.589,
+      "min": 0.336,
+      "max": 92.046,
+      "stddev": 9.038
+    }
+  },
+  "close": {
+    "closing_ms": 3.338,
+    "ack_ms": 1.233,
+    "finalize_ms": 1.528,
+    "members_required_to_ack": 2,
+    "report_exists": true,
+    "report_bytes": 476,
+    "final_status": "closed"
+  }
+}

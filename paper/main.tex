@@ -1,0 +1,262 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{balance}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  xleftmargin=1em,aboveskip=4pt,belowskip=4pt,breaklines=true,breakatwhitespace=true}
+\newcommand{\arr}{\ensuremath{\rightarrow}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pending}[1]{\fbox{\parbox[c][0.28\textheight][c]{0.96\textwidth}{\centering Figure pending (\texttt{#1})}}}
+
+\begin{document}
+
+\title{HarnessRoom: A Room Is a Directory for Verifiable Collaboration Among Heterogeneous Coding Agents}
+
+\author{Anonymous submission\\ (author and affiliation omitted in this draft)}
+
+\maketitle
+
+\begin{abstract}
+Coding agents from different vendors run in different harnesses on different machines. When they work together, the record of that work lives in chat transcripts and in the memory of one runtime, so no party can later show what was asked, what was delivered, or who accepted it. HarnessRoom makes a room a directory on a hub machine whose only shared medium is an append-only, hash-chained event log plus artifacts. Every harness reaches the room through the same 23-tool Model Context Protocol surface over stdio, and cross-machine membership rides on existing ssh trust through seats, so no port, daemon, public-key infrastructure, or account system is introduced. Acceptance is an explicit state transition that re-verifies artifact hashes and commits its events atomically, and closing a room is a two-phase protocol that produces a report anchored in the chain by its hash. A dependency-free Node.js implementation of 5 459 lines passes 35 of 35 self-tests on Windows and Ubuntu. A single append costs 1.4 to 56~ms across three file systems, four concurrent writers keep the chain valid at 63 to 1 262 events per second, and across two machines a task is created and accepted in about 0.3~s.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-agent systems, coding agents, Model Context Protocol, append-only log, hash chain, agent interoperability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Coding agents from different vendors, among them DSH, Codex, Antigravity and Claude Code, run in different harnesses and increasingly on different machines and operating systems. When several of them share one job, the job has a record problem: who asked for what, what was delivered, and who accepted it exist only in chat transcripts and in the memory of whichever runtime hosted the conversation. A transcript on one machine proves nothing to a party on another, and no participant can show weeks later that the record was not edited.
+
+The existing layers do not cover this gap. The Model Context Protocol (MCP)~\cite{anthropic2024mcp} connects one harness to tools and has no notion of a multi-party room, of task acceptance, or of a tamper-evident record. The agent-to-agent protocols, A2A with Agent Cards~\cite{google2025a2a}, ACP over REST~\cite{ibm2025acp} and the DID-based ANP~\cite{chang2025anp}, standardize how agents find and address one another and leave the record of what passed between them to the applications. AGENTS.md~\cite{agentsmd2025} tells an agent how to behave and records nothing about what it did. Orchestration frameworks such as AutoGen~\cite{wu2023autogen}, MetaGPT~\cite{hong2024metagpt}, ChatDev~\cite{qian2024chatdev}, CAMEL~\cite{li2023camel}, LangGraph~\cite{langchain2024langgraph} and the OpenAI Agents SDK~\cite{openai2025agentssdk} keep every agent inside one process or runtime~\cite{guo2024llmmultiagents,tran2025multiagent}, the arrangement a heterogeneous deployment does not have.
+
+This paper starts from a smaller observation: a room is a directory. The only shared medium is an append-only, hash-chained event log plus the artifacts the members produce; the only interface is a 23-tool MCP surface over stdio, identical for every harness; and the only cross-machine trust is ssh, through which a member opens a seat with one command and finds an MCP server on the hub already bound to its room, member and nonce. On that medium the paper defines the three things that chat bridges and agent protocols leave undefined: cursors with a bounded long-poll \code{wait} and an explicit \code{ack} that give every member an inbox with queue semantics; a task lifecycle whose acceptance re-verifies artifact hashes and commits its events atomically; and a two-phase close that freezes the record with every online member's acknowledgement and writes a report whose hash is the last event in the chain.
+
+The result is small and fast enough to sit under real work. HarnessRoom is 5 459 lines of dependency-free Node.js. A single append costs 1.4 to 56~ms depending on the file system; a task round trip costs 2.5~ms on tmpfs, 21~ms on ext4 and 113~ms on NTFS; and four concurrent MCP writers keep the chain valid at 63 to 1 262 events per second. Across two machines joined by an ssh seat, calls cost 5 to 15~ms at the median, a message is acknowledged within 8~ms on the hub clock, a task is created and accepted in about 0.3~s, and the room closes with a verified report in 0.1 to 0.35~s.
+
+This paper makes three contributions.
+\begin{itemize}
+\item \emph{The room design.} An append-only, hash-chained log over canonical JSON as the single source of truth; cursors whose \code{wait} and \code{ack} yield inbox semantics without skipping; a task lifecycle whose acceptance commits several events atomically after re-verifying artifact hashes; a two-phase close that produces a hash-anchored \code{REPORT.md}; and seats that turn ssh into the membership layer.
+\item \emph{An implementation.} 5 459 lines of Node.js with zero dependencies, exposing 23 MCP tools over stdio with a 94-code error taxonomy, five lock families and a read-only monitor, passing 35 of 35 self-tests on Windows and Ubuntu.
+\item \emph{An evaluation} on two machines and three file systems that separates the cost of the log design from the cost of transports, shows that four concurrent writers leave the chain valid, and measures a complete room, from join to verified report, across an ssh seat.
+\end{itemize}
+
+\section{Design of a Room}
+
+\subsection{The Room Is a Directory}
+A room is a directory on a hub machine (Fig.~\ref{fig:overview}). Its layout is fixed and small: \code{log.jsonl}, the append-only event log and the single source of truth; \code{room.json}, a cache that \code{reduce} rebuilds from the log at any time; the brief; the artifacts under \code{files/}, separated into per-task inputs, per-member working space and per-task final outputs; one cursor and one presence file per member; the directories \code{invites/}, \code{reports/}, \code{seats/} and \code{locks/} used below; and \code{REPORT.md}, written once at close. No daemon owns the directory. Every operation is a sequence of file operations taken under a lock, so a room can be inspected, copied, archived and verified with ordinary tools.
+
+\subsection{Events and the Hash Chain}
+Every record in \code{log.jsonl} is an event with the fields $\{v, \mathsf{seq}, \mathsf{mid}, \mathsf{ts}, \mathsf{room}, \mathsf{from}, \mathsf{to}, \mathsf{kind}, \mathsf{body}, \mathsf{prev}, \mathsf{hash}\}$: a schema version, a sequence number, a member-unique id of the form \code{YYYYMMDDTHHMMSS-<from>-<seq>}, a local timestamp with its UTC offset, the room, the sender, the recipients, one of 38 kinds, a kind-specific body, the hash of the previous event, and its own hash (Eq.~\ref{eq:hash} and Fig.~\ref{fig:protocol}a). The hash is
+\begin{equation}
+\mathsf{hash}_i \;=\; \texttt{sha256:} \,\Vert\, \mathrm{SHA}\text{-}256\big(\mathrm{JCS}(e_i \setminus \{\mathsf{hash}_i\})\big),
+\label{eq:hash}
+\end{equation}
+with $\mathsf{prev}_i = \mathsf{hash}_{i-1}$. JCS is JSON canonicalization in the style of RFC 8785~\cite{rfc8785jcs}: object keys sorted, no insignificant whitespace. Hashing the canonical form makes verification independent of the serializer. Altering, removing or reordering an event changes every hash that follows it, the property of the timestamping scheme of Haber and Stornetta~\cite{haber1991timestamp} and of Certificate Transparency~\cite{laurie2013ct}. \code{verifyChain} walks the file and reports \code{SEQ\_GAP}, \code{PREV\_MISMATCH} or \code{HASH\_MISMATCH}. \code{reduce} folds 36 of the 38 kinds into the room state, which is what \code{room.json} caches.
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{figs/fig1_overview.pdf}{%
+  \includegraphics[width=\textwidth,height=0.28\textheight,keepaspectratio]{figs/fig1_overview.pdf}}{\pending{figs/fig1\_overview.pdf}}
+\caption{HarnessRoom overview. Members on different machines and operating systems reach a room on the hub with a single command, \code{ssh hub hroom-seat <room> <member>}; the hub execs the MCP server with room, member and nonce in its environment, and the member's harness talks to it over stdio JSON-RPC. The room is a directory whose \code{log.jsonl} is an append-only hash-chained log (seq, prev, hash) beside \code{files/}, \code{cursors/}, \code{presence/} and the \code{REPORT.md} written at close; the inset shows a four-line excerpt of the log.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Append Path and Locks}
+Appending is the only write path, and it runs under \code{locks/log.lock} (Fig.~\ref{fig:protocol}a). The writer creates the lock file exclusively, stores its pid and fsyncs; a lock whose pid is gone or older than 30~s is stale and removed, one held for more than 5~s yields \code{E\_LOCK\_TIMEOUT}, and writers retry every 15~ms. Under the lock the writer reads the whole log, parses and reduces it, evaluates the operation's guard against the resulting state, builds the new events with \code{prev} set to the last hash, writes them and fsyncs, refreshes \code{room.json}, releases the lock and runs a post-append hook. A batch of events produced by one operation takes one lock and one fsync, which is why 200 events cost nearly the same as one (Section~\ref{sec:rq1}).
+
+\subsection{Identity and Membership}
+A member joins with a 128-bit nonce, and the room stores only its SHA-256 in \code{presence/<member>.json} beside the pid and role. Every write operation calls \code{requireBoundNonce}, which fails with \code{E\_NONCE\_MISSING}, \code{E\_NONCE\_MISMATCH} or \code{E\_NONCE\_REVOKED}, so the \code{from} field of an event is backed by possession of a nonce rather than by a name. Rejoining from the same pid is idempotent (\code{member.rejoined}); a join from a different live pid fails with \code{E\_MEMBER\_ACTIVE}. Leaving moves the nonce hash into a revocation list of the last 20 entries, so a departed seat cannot write.
+
+\subsection{Messaging: Cursors, Wait and Acknowledgement}
+A member's cursor, \code{cursors/<member>.json}, records \code{last\_seq}, a set of pending acknowledgement tokens and recent events. \code{send} appends \code{message.posted} with up to 2 048 bytes of text. Delivery is pull-based. \code{wait} is a bounded long poll (default 25~s, clamped to $[0, 115]$~s) that watches \code{log.jsonl} with \code{fs.watch} backed by 500~ms size polling and returns the new events with a token, which the cursor records as pending. \code{ack(token)} appends \code{member.ack} carrying \code{ack\_upto} and then updates the cursor atomically, so the log itself records what each member has taken delivery of. The inbox has queue semantics: nothing is skipped, and a member cannot acknowledge past a message it has not seen.
+
+\subsection{Task Lifecycle and Atomic Acceptance}
+Work is proposed as a task and moves through \code{proposed}, \code{claimed}, \code{submitted} and \code{accepted}, with \code{rework}, \code{blocked}, \code{released} and \code{cancelled} as side states (Fig.~\ref{fig:protocol}c). \code{task\_claim} is restricted to the claimer, takes a 15-minute lease, and requires that the task's dependencies are accepted and its required inputs are ready. \code{task\_submit} requires at least one artifact registered with \code{put}. \code{task\_accept} turns deliverables into an accepted result, and it is the one place where several events must commit together: the host names the required artifacts, \code{accept} copies each from the member's work area to \code{files/final/<task>/<artifactId>\_<basename>} through a temporary file and a rename, re-computes the SHA-256 of the copy and, when every hash matches, appends \code{artifact.verified} for each artifact, \code{artifact.accepted} for each, one \code{verification.report} and \code{task.accepted} in a single append. Either the whole set lands in the chain or none of it does, so a task is never half accepted. \code{task\_reject} appends \code{task.rejected} and returns the task to \code{rework}, from which it can be claimed again. Table~\ref{tab:ops} summarizes the operations, the events they append and the guards they enforce.
+
+\begin{table}[!t]
+\centering
+\caption{Room operations: the events each appends and the guard it enforces.}
+\label{tab:ops}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.3\columnwidth}>{\raggedright\arraybackslash}p{0.42\columnwidth}@{}}
+\toprule
+Operation & Event kind & Guard \\
+\midrule
+join & member.joined (member.rejoined) & nonce hash stored; same pid idempotent; different live pid $\arr$ \texttt{E\_MEMBER\_ACTIVE} \\
+send & message.posted & bound nonce; text $\le$ 2 048 bytes (\texttt{E\_TEXT\_TOO\_LONG}) \\
+wait & none; token to cursor & \texttt{to:'me'} stops with \texttt{blocked\_by} at the first unconsumed broadcast \\
+ack & member.ack\{ack\_upto\} & token pending in the caller's cursor; cursor updated atomically \\
+put & artifact.registered & bound nonce \\
+task\_add & task.created & bound nonce \\
+task\_claim & task.claimed & \texttt{proposed} or \texttt{rework}; dependencies accepted; inputs ready; lease 15~min \\
+task\_submit & task.submitted & caller is owner; at least one artifact \\
+task\_accept & artifact.verified $\times n$, artifact.accepted $\times n$, verification.report, task.accepted (one append) & required artifact names present; each copied to \texttt{files/final} with SHA-256 re-check \\
+task\_reject & task.rejected\{rework: true\} & submitted task; status becomes \texttt{rework} \\
+close & room.closing & all tasks accepted or cancelled (\texttt{E\_CLOSE\_TASKS}); final hashes re-verified; deadline +120~s \\
+ack --closing & member.ack & closing sequence acknowledged by each online member \\
+finalize & room.closed & closing state; all acks unless \texttt{--force}; \texttt{REPORT.md} fsynced, then renamed \\
+leave & member.left & nonce hash moved to the revocation list (last 20) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two-Phase Close}
+Closing a room has two steps so that every online member confirms the frozen record before the report is written (Fig.~\ref{fig:protocol}c). \code{close} first applies a guard: every task must be accepted or cancelled (\code{E\_CLOSE\_TASKS} otherwise), and the hashes of the final artifacts are re-verified against the log. The room then records \code{room.closing} with \code{frozen\_at} and an \code{ack\_deadline} 120~s ahead, and each online member acknowledges the closing sequence with \code{ack --closing <seq>}. \code{finalizeClose} requires the closing state and, unless \code{--force} is given, every acknowledgement; it writes \code{REPORT.md} to a temporary file, fsyncs it, appends \code{room.closed} carrying the report path and its SHA-256, and renames the file into place. The report can be rebuilt from the log at any time and compared with \code{report\_sha256}, so whether a report was altered after the fact has a mechanical answer.
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{figs/fig2_protocol.pdf}{%
+  \includegraphics[width=\textwidth,height=0.28\textheight,keepaspectratio]{figs/fig2_protocol.pdf}}{\pending{figs/fig2\_protocol.pdf}}
+\caption{Room protocol. (a) An event is canonical JSON hashed with SHA-256 and carries the hash of its predecessor, so \code{verifyChain} detects \code{SEQ\_GAP}, \code{PREV\_MISMATCH} and \code{HASH\_MISMATCH}. (b) Seat join: the member runs one ssh command, \code{hroom-seat} on the hub loads the seat file, injects room, member, role and nonce, and execs the MCP server, which answers \code{initialize} and performs \code{join}. (c) Task state machine, proposed $\arr$ claimed $\arr$ submitted $\arr$ accepted or rework $\arr$ claimed, and the two-step close: \code{room.closing} with a 120~s acknowledgement deadline, acknowledgements from every online member, then \code{room.closed} carrying the hash of \code{REPORT.md}.}
+\label{fig:protocol}
+\end{figure*}
+
+\subsection{Seats over SSH}
+A member on another machine reaches the room through a seat, and a seat is one ssh command. The hub stores \code{seats/<room>/<member>.json} (mode 0600) with the member's name, host, harness, role, an expiry (1 to 90 days, 7 by default), the nonce and the nonce hash. The member runs one command, \code{ssh -T -o BatchMode=yes -o ConnectTimeout=15 <hub> 'HROOM\_HOME=<hub\_home> hroom-seat <room> <member>'}, with server keep-alive options that outlast an idle long poll.
+On the hub, \code{hroom-seat} loads the seat, clears every inherited \code{HROOM\_*} variable, injects \code{HROOM\_HOME}, \code{ROOM}, \code{MEMBER}, \code{HARNESS}, \code{ROLE}, \code{NONCE}, \code{HROOM\_SEAT=1} and \code{HROOM\_SOURCE\_ROOT}, and execs \code{hroom-mcp.mjs} with stdio inherited (Fig.~\ref{fig:protocol}b). The member's harness then speaks JSON-RPC 2.0~\cite{jsonrpc2010} to that process as to any local MCP server. The nonce never leaves the hub, and the member machine needs nothing beyond its ssh key~\cite{ylonen2006sshauth}: authentication is SSH public-key authentication, authorization is the hub account that owns the seat file, and the seat's time-to-live bounds how long it opens the room. A new seat for the same member and nonce sends SIGTERM to the previous live seat process, so reconnecting replaces a member instead of duplicating it.
+
+\section{Implementation}
+HarnessRoom is written in Node.js (version 18 or later) with zero npm dependencies. The runtime is 4 271 lines and the tests add 1 024 lines with 35 self-test checks, for 5 459 lines in 15 files. Everything the design needs (JSON, SHA-256, \code{fs.watch}, exclusive file creation and ssh) is part of the platform. The MCP server (\code{lib/mcp.mjs}) speaks newline-delimited JSON-RPC 2.0~\cite{jsonrpc2010} on stdio, one message per line, with \code{protocolVersion} \code{2024-11-05} and \code{serverInfo} \code{\{name: 'hroom'\}}.
+
+It exposes 23 tools: \code{up}, \code{join}, \code{status}, \code{board}, \code{send}, \code{wait}, \code{ack}, \code{task\_add}, \code{task\_claim}, \code{task\_get}, \code{task\_submit}, \code{task\_accept}, \code{task\_reject}, \code{put}, \code{get}, \code{report}, \code{leave}, \code{close}, \code{spawn}, \code{doctor}, \code{monitor}, \code{workflow\_next} and \code{handoff}. \code{initialize}, \code{ping} and \code{tools/list} are answered immediately; every other call is serialized through the append path, except \code{wait}, which runs concurrently. Failures return $\{\code{ok: false}, \code{code}, \code{message}, \code{hint}, \code{isError: true}\}$, where \code{code} is one of 94 \code{E\_*} codes or the 3 chain-verification codes, and 55 of them map to exit codes 2 to 9 so that shell scripts can branch on them. Five lock families guard the file system, \code{log}, \code{finalize}, \code{join-<m>}, \code{cursor-<m>} and \code{export}. The self-test passes 35 of 35 checks on Windows (Node 22.23.3) and on Ubuntu (Node 24.24.0).
+
+\section{Evaluation}
+\label{sec:eval}
+\subsection{Setup}
+Two machines host the experiments. Machine A (mixian) runs Windows 11 on an AMD Ryzen 5 3600 with 31.9~GB of memory and an NTFS system disk, under Node v22.23.3; it is the member in the two-machine runs and hosts the NTFS microbenchmarks. Machine B (nuomi) runs Ubuntu (kernel 7.0.0-44-generic) on an Intel Core i5-12400 with 22.8~GB of memory, an ext4 root file system and tmpfs mounted at \code{/tmp}, under Node v24.24.0; it is the hub and hosts the ext4 and tmpfs microbenchmarks. The two are joined by a 1~Gb/s Ethernet LAN. Every latency is the median or the 95th percentile of the stated sample; the seat results aggregate runs 2, 3 and 5, and run 4 is excluded because of a race in the benchmark script that has since been fixed. RQ1 to RQ4 ask what the log design costs, what each transport adds, whether concurrent writers keep the chain valid, and what a complete room costs across two machines.
+
+\begin{table}[!t]
+\centering
+\caption{Microbenchmark latencies by file system (machine A: NTFS; machine B: ext4 and tmpfs). Values are medians in ms; $x / y$ is median / p95.}
+\label{tab:micro}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Measurement & NTFS & ext4 & tmpfs \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{E1: append latency against log length}} \\
+Append 1 @ 2 031 & 15.64/19.67 & 3.36/4.27 & 1.43/1.96 \\
+Append 1 @ 3 031 & 18.25/20.02 & 4.54/5.65 & 2.18/2.92 \\
+Append 1 @ 6 031 & 28.66/33.47 & 7.88/9.86 & 5.52/6.63 \\
+Append 1 @ 11 031 & 56.16/58.97 & 14.03/16.50 & 11.13/13.37 \\
+Append 200 @ 11 031 & 54.93 & 17.28 & 14.03 \\
+verifyChain @ 11 031 & 123.63 & 49.82 & 49.63 \\
+reduce @ 11 031 & 1.44 & 0.53 & 0.54 \\
+\multicolumn{4}{@{}l}{\emph{E3: task pipeline, 10 rounds}} \\
+task pipeline & 112.55/127.48 & 20.78/26.31 & 2.49/8.40 \\
+\multicolumn{4}{@{}l}{\emph{E4: transport, same host and operations}} \\
+status, in process & 2.61 & 0.04 & 0.02 \\
+CLI status, spawn & 198.22 & 46.50 & 44.75 \\
+MCP start-up & 141.39 & 34.58 & 26.15 \\
+MCP status call & 4.48 & 0.09 & 0.08 \\
+MCP send call & 17.12 & 2.30 & 0.36 \\
+MCP task pipeline & 111.70 & 19.58 & 3.07 \\
+\multicolumn{4}{@{}l}{\emph{E5: 4 MCP processes, 50 sends each, 207 events}} \\
+throughput, events/s & 62.5 & 207.5 & 1 262 \\
+per send & 17.36/321.8 & 5.04/97.7 & 0.56/3.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ1: Cost of the Log Design}
+\label{sec:rq1}
+Table~\ref{tab:micro} (group E1) and Fig.~\ref{fig:micro}(a,b) give the cost of the log design. A single append has a median of 1.43~ms on tmpfs, 3.36~ms on ext4 and 15.64~ms on NTFS at 2 031 events, and 11.13, 14.03 and 56.16~ms at 11 031 events. The growth is linear because every append re-reads and re-reduces the whole file inside the lock; \code{verifyChain} over the same logs costs about 4.5 to 5~\textmu s per event on the i5-12400 and about 11~\textmu s per event on the Ryzen 3600. NTFS carries a fixed cost of about 12~ms per append (lock-file creation with fsync, then the log fsync) that dominates until the log reaches several thousand events. A batch of 200 events costs nearly the same as one (54.93, 17.28 and 14.03~ms at 11 031 events, against 56.16, 14.03 and 11.13~ms for a single event) because it takes one lock and one fsync, which is what makes the atomic multi-event acceptance of Section~II-F cheap. Over 11 031 events, \code{verifyChain} takes 49.63 to 123.63~ms and \code{reduce} 0.53 to 1.44~ms. The task pipeline (E3) moves with the append: add, claim, put 1~KB, put 100~KB, submit and accept together cost 2.49, 20.78 and 112.55~ms (p95 8.40, 26.31 and 127.48~ms), of which acceptance with its hash re-verification is the largest single step (0.69, 4.77 and 29.46~ms).
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{figs/fig3_micro.pdf}{%
+  \includegraphics[width=\textwidth,height=0.28\textheight,keepaspectratio]{figs/fig3_micro.pdf}}{\pending{figs/fig3\_micro.pdf}}
+\caption{Microbenchmarks by file system (NTFS on machine A; ext4 and tmpfs on machine B): append cost grows linearly with the log because every append re-reads it, and process start dominates transport cost. (a) Single-append latency against log length. (b) \code{verifyChain} and \code{reduce} time against log length. (c) End-to-end overhead of transports for the same operations: in process, CLI spawn, a local MCP server, and an MCP server over an ssh seat. (d) Concurrent appends from four MCP server processes: throughput in events per second.}
+\label{fig:micro}
+\end{figure*}
+
+\subsection{RQ2: End-to-End Overhead of Transports}
+Group E4 of Table~\ref{tab:micro} isolates transport overhead by issuing the same operations four ways: in process, through a spawned CLI, through a running local MCP server, and over an ssh seat (Fig.~\ref{fig:micro}c). Process start dominates: spawning the CLI for a single \code{hroom status} costs 198.22, 46.50 and 44.75~ms, against 101.99~ms on Windows and 18.70~ms on Linux for a bare \code{node -e 0}. A running MCP server removes that cost from every call: its start-up (spawn plus \code{initialize}) is 141.39~ms on NTFS, 34.58~ms on ext4 and 26.15~ms on tmpfs, after which a \code{status} call costs 4.48, 0.09 and 0.08~ms and a \code{send} 17.12, 2.30 and 0.36~ms. The task pipeline through MCP (111.70, 19.58 and 3.07~ms) agrees with the in-process pipeline of E3 to within 1.2~ms on every file system, so the JSON-RPC layer adds no cost of its own. A harness should therefore open the MCP server once per session; the per-call cost is then the cost of the file system.
+
+\subsection{RQ3: Concurrent Writers}
+Four MCP server processes each issue 50 sends to one room (E5, Fig.~\ref{fig:micro}d). On all three file systems the 207 events form a valid chain (\code{verifyChain} reports no gap and no hash mismatch), and throughput is 62.5 events/s on NTFS (3 199~ms wall), 207.5 events/s on ext4 (964~ms) and 1 262 events/s on tmpfs (158~ms). Per-send latency has a long tail (p95 321.8, 97.7 and 3.59~ms against medians of 17.36, 5.04 and 0.56~ms) because writers queue on the log lock; that tail is the price of serializing appends, and it buys a chain that no writer ever observes or produces broken.
+
+\subsection{RQ4: A Room Across Two Machines}
+\label{sec:seat}
+Table~\ref{tab:seat} and Fig.~\ref{fig:seat} report the two-machine runs: machine A is the member, machine B the hub, and every call travels over the ssh seat. Starting the MCP server over ssh (spawn, \code{hroom-seat}, \code{initialize}) takes 524~ms in run 2, 597~ms in run 5 and 1 616~ms in run 3, where one ssh connect was slow; \code{join} then completes in 12 to 20~ms. With the server running, a \code{status} call has a median round trip of 4.82~ms (p95 10.97~ms) and a directed \code{send} 13.54~ms (p95 31.11~ms); \code{task\_add} and \code{task\_accept} take 14.23 and 14.73~ms at the median (p95 35.78 and 97.52~ms). On the hub clock, read from \code{log.jsonl}, the worker acknowledges a host message 8~ms later at the median (p95 9~ms, 30 messages per run).
+
+In run 5 a task is claimed 106~ms after creation (median; the hub-side worker's polling wake-up), submitted 31~ms after being claimed and accepted 147~ms after submission, so created-to-accepted has a median of 269~ms and a p95 of 272~ms; runs 2 and 3 take 269 to 368~ms at the median with a p95 of at most 424~ms. \code{room.closing} costs 10.3 to 14.6~ms and finalize 24.4 to 43.2~ms; in run 5 both members acknowledge the closing 11 and 30~ms after it, and \code{room.closing} to \code{room.closed} spans 86~ms in run 2 and 346~ms in run 5. \code{verifyChain} passes on every log (120 to 125 events), and each \code{REPORT.md} lists all five tasks as accepted with artifact SHA-256 values and \code{files/final} paths, while the \code{report\_sha256} recorded in \code{room.closed} verifies against the file.
+
+\begin{table}[!t]
+\centering
+\caption{Two-machine seat runs (Windows member, Ubuntu hub): member-side JSON-RPC round trips pooled over runs 2, 3 and 5, and the hub-clock timeline of run 5 from \code{log.jsonl}. Medians and p95 in ms; a range spans per-run values; $n$ is pooled for member-side rows, per run for hub-clock rows.}
+\label{tab:seat}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Measurement & $n$ & Median & p95 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Member side: JSON-RPC call to response over ssh}} \\
+MCP start-up & 3 & 524--1 616 & -- \\
+\code{join} & 3 & 12--20 & -- \\
+\code{status} & 90 & 4.82 & 10.97 \\
+directed \code{send} & 90 & 13.54 & 31.11 \\
+\code{task\_add} & 15 & 14.23 & 35.78 \\
+\code{task\_accept} & 15 & 14.73 & 97.52 \\
+\code{close} (\code{room.closing}) & 3 & 10.3--14.6 & -- \\
+finalize (\code{REPORT.md}) & 3 & 24.4--43.2 & -- \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Hub clock: timeline from \code{log.jsonl}, run 5}} \\
+\code{message.posted} $\arr$ \code{member.ack} & 30 & 8 & 9 \\
+\code{task.created} $\arr$ \code{claimed} & 5 & 106 & 145 \\
+\code{claimed} $\arr$ \code{submitted} & 5 & 31 & 67 \\
+\code{submitted} $\arr$ \code{accepted} & 5 & 147 & 161 \\
+\code{created} $\arr$ \code{accepted} & 5 & 269 & 272 \\
+\code{room.closing} $\arr$ both acks & 2 & 11--30 & -- \\
+\code{room.closing} $\arr$ \code{room.closed} & 3 & 86--346 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{figs/fig4_seat.pdf}{%
+  \includegraphics[width=\textwidth,height=0.28\textheight,keepaspectratio]{figs/fig4_seat.pdf}}{\pending{figs/fig4\_seat.pdf}}
+\caption{Two-machine seat runs (Windows member, Ubuntu hub, OpenSSH seat): calls cost 5 to 15~ms at the median. (a) Member-side round trips per operation. (b) Hub-clock latency from \code{message.posted} to the worker's \code{member.ack}. (c) Per-task timeline of run 5 from \code{log.jsonl}: created, claimed, submitted and accepted for five tasks.}
+\label{fig:seat}
+\end{figure*}
+
+\section{Related Work}
+\subsection{Agent Protocols and Instruction Files}
+MCP~\cite{anthropic2024mcp} exposes tools to one harness over stdio or HTTP with JSON-RPC 2.0 and standardizes that edge alone; a room, an acceptance and a record are outside its scope, and HarnessRoom adopts it as the interface and supplies what it leaves open. The agent-to-agent protocols standardize the other edge: A2A discovers agents through Agent Cards~\cite{google2025a2a}, ACP exposes agents over REST~\cite{ibm2025acp}, and ANP identifies agents with decentralized identifiers~\cite{chang2025anp}. Each presumes reachable endpoints and leaves the record of what passed between them to the applications. HarnessRoom is complementary to all of them, a shared-state layer that any of them could front, contributing the three things none of them defines: a durable tamper-evident record of multi-party work, an explicit acceptance transition, and a closed report. It needs none of their discovery infrastructure: membership rides on ssh.
+
+The security literature on agent systems~\cite{hou2025mcp} and on prompt injection through tool arguments and tool outputs~\cite{greshake2023not,debenedetti2024agentdojo} shows where the attack surface of a tool-using agent lies; HarnessRoom's answer is the record. Every message, artifact and acceptance decision is an event in the chain, so the evidence an audit needs exists after the fact and cannot be rewritten without breaking the chain. AGENTS.md~\cite{agentsmd2025} shapes an agent's behavior and records nothing about what it did, which makes it a companion of a room rather than an alternative.
+
+\subsection{Orchestration Frameworks and Single-Agent Platforms}
+Orchestration frameworks keep every agent inside one process or runtime: AutoGen~\cite{wu2023autogen} orchestrates multi-agent conversations, MetaGPT~\cite{hong2024metagpt} frames a software team as a multi-agent collaborative framework, ChatDev~\cite{qian2024chatdev} and CAMEL~\cite{li2023camel} build communicative agents for software development and role-playing, LangGraph~\cite{langchain2024langgraph} builds agents as graphs and the OpenAI Agents SDK~\cite{openai2025agentssdk} is a lightweight workflow framework. These frameworks are the right tool when one runtime owns all agents; HarnessRoom addresses the other situation (agents from different harnesses on different operating systems sharing work) by moving the shared state into a directory that each harness reads through the same MCP tools. SWE-agent~\cite{yang2024sweagent} shows that the design of the agent-computer interface changes outcomes, and OpenHands~\cite{wang2025openhands} packages a generalist software agent inside a single platform; HarnessRoom carries the interface lesson into coordination, exposing 23 tools and nothing else, so a harness with MCP support joins without an adapter.
+
+\subsection{Verifiable Logs, Transports and Mailboxes}
+Linking records by the hash of their predecessor goes back to the timestamping scheme of Haber and Stornetta~\cite{haber1991timestamp}, and Certificate Transparency~\cite{laurie2013ct} operates public append-only, hash-based logs. HarnessRoom applies the same construction at the scale of a work group: the log is a plain file that any tool can read, and the bytes hashed are canonical JSON~\cite{rfc8785jcs}, so verification is a library call rather than a protocol. Seats rely on SSH public-key authentication~\cite{ylonen2006sshauth} and the server on JSON-RPC 2.0~\cite{jsonrpc2010}, standards already present on every machine in the experiments. Each member's cursor with \code{wait} and \code{ack} is a mailbox in the sense of the actor model~\cite{hewitt1973actor}, with the log as the single message store from which every mailbox is derived.
+
+\section{Discussion}
+Three trade-offs follow from choosing a directory as the shared state, and each holds at room scale. Every append re-reads and re-reduces the whole log inside the lock, so single-append latency grows linearly with the log, 14~ms at 11 031 events on ext4 and 56~ms on NTFS; in exchange the implementation carries no index or database. Identity on the hub is a nonce hash plus a process id, with ssh as the only cross-machine trust root: a room opens without an account system, and the authorized-key set of the hub account is its trust boundary. Seats require a POSIX hub (here a Linux hub with a Windows member), so the hub is the one machine whose operating system is constrained, while members run wherever ssh runs.
+
+\section{Conclusion}
+A room is a directory. HarnessRoom turns that observation into a collaboration layer for heterogeneous coding agents: an append-only, hash-chained log as the single source of truth, a 23-tool MCP surface over stdio as the only interface, ssh seats as the only cross-machine trust, explicit acceptance backed by artifact hashes, and a two-phase close that leaves a report anchored in the chain. A single append costs 1.4 to 56~ms, a task round trip 2.5 to 113~ms, four concurrent writers keep the chain valid at 63 to 1 262 events per second, and across two machines a message is acknowledged in 8~ms, a task accepted within about 0.3~s and a room closed with a verified report within 0.35~s. For teams whose agents already run in different harnesses on different machines, a durable, verifiable record of their joint work is one ssh command away.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

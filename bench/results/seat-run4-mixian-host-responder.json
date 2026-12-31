@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "hostname": "nuomi",
+    "platform": "linux",
+    "room": "20261230-202442-seat-run4",
+    "member": "nuomi-worker",
+    "rounds": 30,
+    "tasks": 5,
+    "started_at": "2026-12-30T12:24:43.981Z"
+  },
+  "join_ms": 12,
+  "delivery_ms": [
+    13,
+    13,
+    12,
+    12,
+    13,
+    13,
+    12,
+    13,
+    13,
+    13,
+    12,
+    12,
+    12,
+    12,
+    13,
+    12,
+    13,
+    14,
+    13,
+    12,
+    14,
+    13,
+    13,
+    14,
+    13,
+    14,
+    13,
+    13,
+    13,
+    14
+  ],
+  "claim_ms": [
+    9,
+    7,
+    5,
+    8,
+    8
+  ],
+  "put_ms": [
+    11,
+    8,
+    6,
+    9,
+    8
+  ],
+  "submit_ms": [
+    7,
+    5,
+    5,
+    6,
+    6
+  ],
+  "closing_ack_ms": 9,
+  "messages": 30,
+  "tasks_done": 5,
+  "errors": [],
+  "join": {
+    "ok": true,
+    "room": "20261230-202442-seat-run4",
+    "member": "nuomi-worker",
+    "harness": "dsh",
+    "role": "worker",
+    "joined_seq": 3,
+    "resumed": false,
+    "state": "open",
+    "host": "mixian-host"
+  },
+  "closing_acked": true,
+  "finished_at": "2026-12-30T12:26:49.060Z"
+}
